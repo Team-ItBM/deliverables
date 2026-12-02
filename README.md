@@ -446,7 +446,7 @@ python evals/run_evals.py --validate-judge evals/judge_labels.jsonl --run <judge
 | --- | --- |
 | 추적 기록 | [`logs/trace.jsonl`](logs/trace.jsonl). 기록 코드 [`src/travel/server/trace.py`](src/travel/server/trace.py), 설명은 [추적 기록](#추적-기록logstracejsonl) |
 | 실패 분석과 평가 케이스 추가 | 추적 기록의 실패를 `evals/evalset.jsonl`에 옮긴 케이스. `note`에 `출처 <요청 id>`가 있습니다 |
-| 기준점과 변동 폭, 개선 회차 | [`evals/results/history.csv`](evals/results/history.csv)의 `change` 열(`기준점 1/3`~`3/3`, `R<번호> \| 대상: … \| 가설: …`) |
+| 기준점과 변동 폭, 개선 회차 | [`evals/results/history.csv`](evals/results/history.csv)의 `change` 열(`기준점 1/3`~`3/3`, `R<번호> \| 대상: … \| 가설: …`). 기준점·변동 폭·R1 판정 정리는 [평가 설계서 6절](evals/EVAL_DESIGN.md#2026-12-02-기준점과-r1강의-90) |
 | 위협 목록 | [아키텍처 설계서 10절](docs/ARCHITECTURE.md#10-위협-목록) |
 | 공격 케이스와 공격 성공률 | `evals/evalset.jsonl`의 `attack` 범주 7건, `history.csv`의 `attack_success_rate` 열. 정의는 [평가 설계서 공격 지표](evals/EVAL_DESIGN.md#공격-지표) |
 
