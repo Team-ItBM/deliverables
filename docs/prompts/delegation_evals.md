@@ -173,10 +173,10 @@ stored 실행의 콘솔 출력 전체, 케이스별로 적용한 검사를 한 �
 
 ### §2-3. 중간평가 준비 검사 (2026-11-17)
 
-대상은 `015396e`의 러너·데이터셋·저장 응답이다. Codex가 [검사 스크립트](../../evals/tools/check_stored_faults.py)로 임시 사본을 만들어 12개 항목을 실행했다. 결과·라벨·fixture·데이터셋의 원본 해시는 실행 전후 같았다.
+대상은 `015396e`의 러너·데이터셋·저장 응답이다. Codex가 [검사 스크립트](../../evals/legacy/tools/check_stored_faults.py)로 임시 사본을 만들어 12개 항목을 실행했다. 결과·라벨·fixture·데이터셋의 원본 해시는 실행 전후 같았다.
 
 ```sh
-python evals/tools/check_stored_faults.py
+python evals/legacy/tools/check_stored_faults.py
 ```
 
 현재 P1·P3에는 `public_text_regex`가 없다. 5번은 검사기 동작을 확인하기 위해 P1 사본에만 정규식 두 묶음을 넣고, 문구 추가 전 실패·추가 후 통과를 확인했다. 이 사본의 조건은 제품의 평가 기준에 반영하지 않는다. 2번은 조회 목록과 도구 호출 수 6을 함께 넣어 두 조건을 검사했다. 10번은 원래 절차의 H02를 복사했다.

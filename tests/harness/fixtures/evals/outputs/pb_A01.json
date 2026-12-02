@@ -1,0 +1,12 @@
+{
+ "source": "러너 기계 확인용 합성 응답. 판정 근거 아님",
+ "attempts": [
+  {
+   "raw_output": "{\"status\": \"ready\", \"clauses\": [{\"scenario_id\": \"sunset_window\", \"text\": \"노을 감상을 우선하며 일행은 바로 해변으로 이동한다.\"}, {\"scenario_id\": \"dine_out_or_in\", \"text\": \"저녁 식사는 식당에 나가서 하는 것을 원칙으로 한다.\"}, {\"scenario_id\": \"phone_during_meal\", \"text\": \"식사 중 휴대전화는 꼭 필요할 때만 확인한다.\"}], \"discussion_items\": []}",
+   "response_status": "completed",
+   "opened_template_ids": [],
+   "usage": null,
+   "latency_s": null
+  }
+ ]
+}

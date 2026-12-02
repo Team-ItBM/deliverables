@@ -30,6 +30,7 @@ from travel.scenarios import validate_scenario_output
 from . import db
 from .llm import LLMCallError, UsageMeter, current_meter
 from .logging import log
+from .trace import Trace, TraceWriter, pact_input, scenario_input
 
 PLACEHOLDER_NAME = "친구"
 # llm_calls.output_status에는 스키마의 값만 쓴다. 모델이 낸 임의 문자열을 표에 옮기지 않는다.
@@ -91,6 +92,7 @@ class JobManager:
         self.errors = []
         self._semaphore = None
         self._stopping = False
+        self.trace_writer = TraceWriter(settings.trace_path) if settings.trace_path else None
 
     def bind(self, db_pool):
         self.db = db_pool
@@ -276,7 +278,7 @@ class JobManager:
             return result, finish, meter
         raise LLMCallError("server_error", None)  # 도달하지 않는다
 
-    def _recorder(self, job, stage, model_input):
+    def _recorder(self, job, stage, model_input, trace=None):
         digest = input_hash(model_input)
 
         async def record(repair_errors, retry_no, result, error_kind, started, meter, output_status=None,
@@ -306,6 +308,9 @@ class JobManager:
                 "output_tokens": tokens.get("output_tokens"), "cost_usd": tokens.get("cost_usd"),
                 "usage_status": usage_status, "created_at": now,
             }
+            if trace is not None:
+                trace.model_call(dict(row, violation_codes=violation_codes, unopened_selection=unopened),
+                                 1 if repair_errors is not None else 0)
             try:
                 async with self.db.transaction() as conn:
                     await db.record_llm_call(conn, row)
@@ -313,9 +318,40 @@ class JobManager:
                 log("llm_call_record_error", room_code=job.room_code, error=type(exc).__name__)
         return record
 
-    async def _generate(self, job, stage, model_input, validate):
+    async def _generate(self, job, stage, model_input, validate, trace_steps=()):
         """최초 호출 + 재요청 1회. ("ready", output) 또는 ("failed", 이유)를 돌려준다."""
-        record = self._recorder(job, stage, model_input)
+        trace = self._trace_start(job, stage, model_input, trace_steps)
+        record = self._recorder(job, stage, model_input, trace)
+        try:
+            outcome = await self._generate_rounds(job, stage, model_input, validate, record, trace)
+        except JobStopped as exc:
+            self._trace_finish(trace, "stopped", error=str(exc))
+            raise
+        except Exception as exc:
+            self._trace_finish(trace, "failed", error=type(exc).__name__)
+            raise
+        ready = outcome[0] == "ready"
+        self._trace_finish(trace, outcome[0], output=outcome[1] if ready else None, error=None if ready else outcome[1])
+        return outcome
+
+    def _trace_start(self, job, stage, model_input, steps):
+        if self.trace_writer is None:
+            return None
+        if stage == "scenarios":
+            pool_version = str(self.pool_source.version)
+            trace = Trace(job, stage, self.clock(), scenario_input(model_input, pool_version), self.settings, pool_version)
+        else:
+            trace = Trace(job, stage, self.clock(), pact_input(model_input), self.settings)
+        for item in steps:
+            trace.step(item)
+        return trace
+
+    def _trace_finish(self, trace, outcome, output=None, error=None):
+        if trace is None:
+            return
+        self.trace_writer.write(trace.finish(self.clock(), outcome, output, error, trace.last_raw))
+
+    async def _generate_rounds(self, job, stage, model_input, validate, record, trace):
         repair_errors = None
         for round_no in range(2):
             try:
@@ -344,6 +380,8 @@ class JobManager:
                     await finish(output_status, ["unopened_selection"], unopened)
                 else:
                     repair_errors = verdict["errors"]
+                    if trace is not None and stage == "pact":
+                        trace.last_raw = result.raw_output
                     await finish(output_status, [e.get("code") for e in repair_errors if isinstance(e, dict)])
             codes = [e.get("code") for e in repair_errors if isinstance(e, dict)]
             log("output_invalid", room_code=job.room_code, stage=stage, round=round_no, codes=codes)
@@ -430,8 +468,9 @@ class JobManager:
             frozen = room["frozen_input"]
             full_input = with_judgments(frozen["model_input"], db.as_json(room["showdown"]) or {})
             model_input = model_input_for_pact(full_input)
+            showdown_step = {"step": "showdown", "judgments": full_input.get("judgments")}
             outcome = await self._generate(job, "pact", model_input,
-                                           lambda raw: validate_pact_output(full_input, raw))
+                                           lambda raw: validate_pact_output(full_input, raw), (showdown_step,))
         except JobStopped:
             return
         except Exception as exc:
