@@ -320,8 +320,10 @@ Windows PowerShell에서는 환경 변수를 한 줄씩 정한 뒤 실행합니�
 $env:OPENAI_API_KEY="<API 키>"
 $env:DATABASE_URL="postgresql://postgres:postgres@localhost:55432/dowon_local"
 $env:LLM_MODE="live"; $env:DB_INIT_ON_START="1"; $env:PUBLIC_BASE_URL="http://localhost:8000"; $env:PYTHONPATH="src"
-python -m uvicorn travel.server.main:app --port 8000
+python -m travel.server.run_local
 ```
+
+Windows에서는 `uvicorn`을 직접 실행하지 않고 `travel.server.run_local`로 켭니다. Windows 기본 이벤트 루프(Proactor)에서는 psycopg 비동기 연결이 동작하지 않아 방을 만들 때 500 오류가 나기 때문입니다. 이 모듈은 Selector 이벤트 루프로 바꾼 뒤 같은 앱을 8000번 포트(`PORT`로 변경)에서 띄웁니다.
 
 ### 추적 기록(`logs/trace.jsonl`)
 
