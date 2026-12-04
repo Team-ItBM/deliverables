@@ -25,7 +25,7 @@ const MESSAGES: Record<string, string> = {
   regeneration_limit: "협약서는 한 번만 다시 만들 수 있어요.",
   session_used: "이 답변은 이미 제출됐어요. 새로 답하려면 이름을 다시 골라 주세요.",
   idempotency_conflict: "같은 제출이 다른 내용으로 다시 보내졌어요. 이름을 다시 골라 처음부터 답해 주세요.",
-  edit_not_allowed: "문구만 고칠 수 있어요. 조항을 더하거나 빼거나, 적용 대상 이름을 바꿀 수는 없어요.",
+  edit_not_allowed: "조항과 협의 사항 문구만 고칠 수 있어요. 항목을 더하거나 뺄 수는 없어요.",
   memo_quote: "응답 메모의 문장이 그대로 들어간 부분이 있어요. 다른 말로 바꿔 써 주세요.",
   render_failed: "협약서를 표시하지 못했어요. 잠시 뒤 다시 시도해 주세요.",
   rate_limited: "잠시 뒤 다시 시도해 주세요. 요청이 많아요.",

@@ -24,6 +24,7 @@ function hostTitle(room: RoomView): string {
   if (room.room_status === "open") return "동행의 답을 모으고 있어요";
   if (room.room_status === "ready") return "협약서가 준비됐어요";
   if (room.room_status === "failed") return "협약서를 만들지 못했어요";
+  if (room.room_status === "closed") return "승부처를 정하고 있어요";
   return "협약서를 만들고 있어요";
 }
 
@@ -137,7 +138,7 @@ export function RoomEntry() {
       <div className="stack-sm">
         <h1 className="t-headline-lg">{token ? hostTitle(room) : "여행 전 질문에 답해 주세요"}</h1>
         {room.trip && <p className="t-label-md">{tripMetaText(room.trip)}</p>}
-        {!token && <p className="secondary">같은 상황에 각자 답하면, 서로의 바람과 한계를 담은 추천 협약서를 받아요.</p>}
+        {!token && <p className="secondary">같은 상황에 각자 답하고 갈린 문항은 승부처에서 정하면, 추천 협약서를 받아요.</p>}
       </div>
 
       {token && (

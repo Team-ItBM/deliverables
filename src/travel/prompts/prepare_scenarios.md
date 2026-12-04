@@ -4,12 +4,12 @@
 |---|---|
 | prompt_version | 11 |
 | schema_version | 2 |
-| 상태 | v10 공개 배포 후보 |
+| 상태 | v11. 2026-12-02 개선 회차 R1로 채택([EVAL_DESIGN 6절](../../../evals/EVAL_DESIGN.md#2026-12-02-기준점과-r1강의-90)) |
 | 대응 온톨로지 | `ScenarioSet` 및 해당 중첩 출력 모델. 설계에 사용한 인터뷰 개념은 [SPEC 5절 출력 모델](../../../docs/SPEC.md#출력-모델)을 따른다. |
 | 스키마 | [JSON Schema](../schemas/scenario_set.schema.json) |
 | 참고 | [작성지침](../../../references/course/03/강의03_구조화출력_작성지침.md) · [온톨로지](../../../docs/ontology.yaml) |
 
-모델에는 전송부 마커 안의 지시와 입력 JSON을 전달하고, `get_scenario_template` 도구 정의([ARCHITECTURE 3절](../../../docs/ARCHITECTURE.md#3-도구-목록))를 함께 보낸다. 예시는 AI가 작성한 합성 자료이다.
+모델에는 전송부 마커 안의 지시와 입력 JSON을 전달하고, `get_scenario_template` 도구 정의와 웹 검색 도구([ARCHITECTURE 3절](../../../docs/ARCHITECTURE.md#3-도구-목록))를 함께 보낸다. 예시는 AI가 작성한 합성 자료이다.
 
 ## A. 입력과 사용처
 
@@ -724,7 +724,7 @@ v2 호출에서는 Draft7 스키마를 Responses API의 `text.format.type=json_s
 | 출력의 `{{profile:profile_id}}` 토큰과 조사 쌍 | `render_profile_tokens(text, profiles, viewer_profile_id)` | 하드: 등록 ID만 허용. 뷰별로 본인은 '당신', 친구는 이름·별명으로 표시하고 조사 쌍은 받침에 맞게 고른다 |
 | `status` | `route_scenario_result(status)`: 표시·추가 수집·범위 안내 | 분기 필수. 생성 성공과 스키마 통과는 별개 |
 | `scenarios` | `render_questions(scenarios)` | ready에서만 사용. 6~8개와 요청 수 일치 검사 |
-| `scenarios[].template_id` | `lookup_template(template_id)`(모델은 `get_scenario_template` 도구로 같은 함수를 부른다) | 하드: 목록에 있는 ID, template_id와 조회한 decision_key 모두 중복 금지. 도구로 열지 않은 문항을 고르면 서버가 로그에 남긴다(2026-11-05 결정, 차단하지 않음) |
+| `scenarios[].template_id` | `lookup_template(template_id)`(모델은 `get_scenario_template` 도구로 같은 함수를 부른다) | 하드: 목록에 있는 ID, template_id와 조회한 decision_key 모두 중복 금지. 도구로 열지 않은 문항을 고르면 서버가 1회 재요청하고 다시 나오면 실패로 처리한다(2026-11-25부터) |
 | `scenarios[].scene` | `render_scene(scene)` | 빈 줄 없이 읽기 쉽게 상황과 조건을 제시한다. 배경 표현은 자유, 핵심 조건은 하드 |
 | `scenarios[].question` | `render_question(question)` | 원하는 행동을 묻는 문장. 의미는 사람 대조 |
 | `scenarios[].options` | `render_choices(options)` | 원본 선택지 ID/의미 보존은 하드 |
@@ -1040,7 +1040,7 @@ pool v1을 사용한 실험은 [문항 선정·각색 스파이크](../../../doc
 ## 변경 이력
 
 - v11 (2026-12-02, R1): 당일 여행에 숙소·숙박·체크인·퇴실·다음 날 일정이 핵심 조건인 문항을 고르지 않고, 그 조건을 각색으로 지우지 않는다는 문장을 문항 선정에 더했다. 기준점 3회에서 당일 여행 케이스(sc_G03 등)가 매번 `planning_roles`(적용: 숙박)를 골라 기간 부적합 3건이 나온 데 따른 개선 회차다.
-- v10 (배포 후보): 웹 검색으로 현지 소재를 확인하고 여행 정보에 맞춰 장면과 선택지를 각색한다. 화면에 맞게 상황과 조건을 줄바꿈하고 상호와 질문을 간결하게 표시한다.
+- v10 (2026-11-25): 웹 검색으로 현지 소재를 확인하고 여행 정보에 맞춰 장면과 선택지를 각색한다. 화면에 맞게 상황과 조건을 줄바꿈하고 상호와 질문을 간결하게 표시한다.
 - v9 (2026-11-05): 입력을 pool 전체에서 목록 + `get_scenario_template` 조회로 바꾼 v9-candidate(전송부 SHA-256 `c4ef3bc5ca9807ff55bc3d077bc7ff37e8cd35cb42c068e6b642cebde1ae3dc8`, 2026-11-05 승인)를 적용해 해시를 대조한 뒤, 프로필 토큰 뒤 조사 쌍 표기 규칙 한 문장을 더했다. 정식 v9 전송부 SHA-256 `26219ab99fadf0ce4d1de7f6e558884b8abe1346e526694d4a971ad7c7d3af2e`(17103자). 교수 지시로 도구 사용이 필수라 v8 복귀 경로는 두지 않는다.
 - v8 (2026-11-04): `scene`을 첫 줄 상황과 조건 줄로 나눈 개요 형식으로 정하고 예시 장면을 맞췄다.
 - v7 (2026-11-04): 사용자 문장의 독자를 친구에서 동행 전반으로 바꿨다.

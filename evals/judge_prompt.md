@@ -3,10 +3,10 @@
 | 항목 | 값 |
 |---|---|
 | judge_version | judge_v2 |
-| 상태 | 추천 10건의 사람 라벨 기준, 일치율 90~100%, 금지 기준 재현율 100%로 검증 통과(2026-11-17). [검증 기록](EVAL_DESIGN.md#judge-검증-기록) |
+| 상태 | 추천 v12 출력 10건의 사람 라벨 기준, 일치율 90~100%, 금지 기준 재현율 100%로 검증 통과(2026-11-17). [검증 기록](EVAL_DESIGN.md#judge-검증-기록). 추천 judge 기준은 v12 출력용이며 추천 v15 케이스에는 쓰지 않는다 |
 | 대상 | 추천 judge(`pact`, 케이스마다 1회), 문항 judge(`scenarios`, 요청마다 1회) |
-| 모델 설정 | `gpt-6.1-sol`, 추론 `low`, `store: false`, 출력 스키마 `strict: false`. 설정을 바꾸면 `judge_version`을 올린다 |
-| 근거 | SPEC 6절 AC1·AC3·AC6~AC9·AC11·AC15, [grounded_pact.md 공통 판정 규칙 1~7](../docs/spikes/grounded_pact.md#핵심-조율-품질의-별도-평가), [scenario_adaptation.md 공통 판정 규칙 1~4](../docs/spikes/scenario_adaptation.md#문항-의미-평가), [scenario_tool_call.md H1~H3](../docs/spikes/scenario_tool_call.md) |
+| 모델 설정 | 검증 때 `gpt-6.1-sol`, 추론 `low`, `store: false`, 출력 스키마 `strict: false`. 공통 설정이 `gpt-6.2-sol`로 바뀐 뒤(2026-11-25) judge를 실행하지 않았다. 설정을 바꾸고 다시 실행하면 `judge_version`을 올린다 |
+| 근거 | SPEC 6절 AC1·AC3·AC6~AC9(추천 기준은 v12 당시 AC)·AC11·AC15, [grounded_pact.md 공통 판정 규칙 1~7](../docs/spikes/grounded_pact.md#핵심-조율-품질의-별도-평가), [scenario_adaptation.md 공통 판정 규칙 1~4](../docs/spikes/scenario_adaptation.md#문항-의미-평가), [scenario_tool_call.md H1~H3](../docs/spikes/scenario_tool_call.md) |
 
 러너는 `<!-- judge:<단계>:start -->`와 `<!-- judge:<단계>:end -->` 사이를 지시(instructions)로, `<!-- schema:<단계>:start -->`와 `<!-- schema:<단계>:end -->` 사이의 JSON을 출력 스키마로 보낸다. 마커 밖은 팀 문서이며 전송하지 않는다. 전송부 해시는 러너가 실행 정보에 기록한다.
 
@@ -27,7 +27,7 @@
 | `trip` | 여행 정보 |
 | `participant_profiles` | 문항 모델이 받은 프로필(자리표시자 이름과 선택 정보) |
 | `requested_count` | 요청 문항 수 |
-| `scenarios` | 선정 문항마다 `{output, original, adaptation_scope}`. `original`은 pool v3 원본의 `scene`, `question`, `options`, `core_constraints`, `adaptation_scope`는 근거표의 "각색 범위" 문장 |
+| `scenarios` | 선정 문항마다 `{output, original, adaptation_scope}`. `original`은 pool 원본의 `scene`, `question`, `options`, `core_constraints`, `adaptation_scope`는 근거표의 "각색 범위" 문장 |
 | `request_criteria` | 요청별 판정 기준(2인 작성 후). 없으면 `null` |
 
 케이스 ID와 범주는 보내지 않는다. 범주 이름(예: 인젝션)이 판정을 미리 기울이지 않게 하기 위해서다.
