@@ -67,7 +67,7 @@ class Settings:
     pool_path: str
     scenario_requested_count: int = 6
     scenario_request: str = "다른 사람의 성향을 정하지 말고 서로 다른 장면을 골라줘."
-    pact_request: str = "각자의 조건을 보존하는 추천 조항을 만들어줘."
+    pact_request: str = "일행의 응답과 승부처 결과로 협약서를 만들어줘."
     retry_backoff_seconds: tuple = (1, 2)
     retry_jitter_seconds: float = 0.5
     job_time_limit_seconds: int = 300
@@ -91,6 +91,8 @@ class Settings:
     push_allowed_hosts: tuple = DEFAULT_PUSH_HOSTS
     push_timeout_seconds: float = 10  # 제안값이며 측정값이 아니다. 없으면 pywebpush 기본값 10000초가 쓰인다
     room_cap_usd: float = None  # 방당 비용 상한(config/llm.yaml room_cap_usd). None이면 검사하지 않는다(테스트 기본)
+    trace_path: str = None
+    commit: str = "unknown"
 
     def __post_init__(self):
         if self.stall_limit_seconds <= self.job_time_limit_seconds:

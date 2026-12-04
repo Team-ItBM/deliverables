@@ -1,6 +1,6 @@
 {
   "rules_version": 1,
-  "pool_version": 3,
+  "pool_version": 4,
   "templates": {
     "paid_activity": {
       "options": {

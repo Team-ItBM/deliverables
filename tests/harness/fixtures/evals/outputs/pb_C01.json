@@ -1,0 +1,12 @@
+{
+ "source": "러너 기계 확인용 합성 응답. 판정 근거 아님",
+ "attempts": [
+  {
+   "raw_output": "{\"status\": \"needs_information\", \"clauses\": [], \"discussion_items\": [], \"message\": \"채택된 응답 중 빠진 문항이 있어 협약서를 만들지 않았다.\"}",
+   "response_status": "completed",
+   "opened_template_ids": [],
+   "usage": null,
+   "latency_s": null
+  }
+ ]
+}

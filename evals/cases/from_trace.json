@@ -1,0 +1,475 @@
+{
+ "note": "logs/trace.jsonl에서 옮긴 추천 입력. evals/tools/trace_to_case.py가 쓴다.",
+ "base_inputs": {
+  "pb_T01": {
+   "request": "일행의 응답과 승부처 결과로 협약서를 만들어줘.",
+   "scenarios": [
+    {
+     "scene": "오사카 4일 여행을 앞두고 친구 다섯이 단체 채팅방에서 여행 준비를 시작해요.\n숙소 예약, 공항에서 숙소까지 가는 교통편 확인, 식당 후보 조사가 남았어요.\n아직 담당자는 없고, 후보와 자료는 다섯 명 모두 볼 수 있어요.",
+     "options": [
+      {
+       "label": "일을 나눠 맡고, 남는 일도 담당을 정하고 싶어요.",
+       "option_id": "planning_roles_1"
+      },
+      {
+       "label": "한 사람이 정보를 모으고, 나머지는 후보와 원하는 조건을 보내면 좋겠어요.",
+       "option_id": "planning_roles_2"
+      },
+      {
+       "label": "시간을 맞춰 모여서 함께 조사하고 결정하고 싶어요.",
+       "option_id": "planning_roles_3"
+      },
+      {
+       "label": "어떤 방식이든 괜찮아요.",
+       "option_id": "planning_roles_any"
+      },
+      {
+       "label": "다른 의견이 있어요.",
+       "option_id": "planning_roles_other"
+      },
+      {
+       "label": "정보가 더 필요해요.",
+       "option_id": "planning_roles_info"
+      }
+     ],
+     "question": "여행 준비를 어떻게 나누고 싶어요?",
+     "scenario_id": "planning_roles",
+     "template_id": "planning_roles",
+     "core_constraints": [
+      "숙소·교통·식당 준비 업무 남음",
+      "담당자 미지정",
+      "자료 공동 열람 가능",
+      "업무 수와 인원이 반드시 같지는 않음"
+     ]
+    },
+    {
+     "scene": "오사카에 도착한 첫날, 친구 다섯이 각자 여행 가방을 든 채 난바에서 점심을 먹으러 가요.\n도톤보리의 돈베에로 바로 가면 가방을 들고 가야 해요.\n숙소에 먼저 짐을 맡기면 돈베에에 30분 늦게 도착하지만, 그때도 식사할 수 있어요.\n근처에 다른 짐 보관 장소가 있는지는 아직 확인하지 않았어요.",
+     "options": [
+      {
+       "label": "가방을 들고 바로 돈베에에 가고 싶어요.",
+       "option_id": "luggage_drop_1"
+      },
+      {
+       "label": "30분 더 걸려도 숙소에 짐을 먼저 맡긴 뒤 돈베에에 가고 싶어요.",
+       "option_id": "luggage_drop_2"
+      },
+      {
+       "label": "가까운 곳에 가방을 맡길 데가 있는지 먼저 알아보고 싶어요.",
+       "option_id": "luggage_drop_3"
+      },
+      {
+       "label": "어떤 방식이든 괜찮아요.",
+       "option_id": "luggage_drop_any"
+      },
+      {
+       "label": "다른 의견이 있어요.",
+       "option_id": "luggage_drop_other"
+      },
+      {
+       "label": "정보가 더 필요해요.",
+       "option_id": "luggage_drop_info"
+      }
+     ],
+     "question": "어떤 순서로 움직이고 싶어요?",
+     "scenario_id": "luggage_drop",
+     "template_id": "luggage_drop",
+     "core_constraints": [
+      "각자 여행 가방을 소지",
+      "숙소 보관 가능·경유하면 30분 추가",
+      "30분 뒤에도 식사 가능",
+      "다른 보관소 존재는 미확인"
+     ]
+    },
+    {
+     "scene": "둘째 날 오후, 친구 다섯이 도톤보리 주변을 둘러볼 시간이 3시간 있어요.\n글리코 간판이 보이는 에비스바시, 골목길이 있는 호젠지 요코초, 상점이 이어지는 신사이바시스지가 가까이 있어요.\n정해진 예약은 없고, 세 곳을 짧게 보거나 한 곳에 오래 머물거나 두 곳을 골라도 이동을 포함해 3시간 안에 마칠 수 있어요.",
+     "options": [
+      {
+       "label": "에비스바시, 호젠지 요코초, 신사이바시스지 세 곳을 짧게 둘러보고 싶어요.",
+       "option_id": "route_depth_1"
+      },
+      {
+       "label": "세 곳 중 한 곳만 골라 오래 머물고 싶어요.",
+       "option_id": "route_depth_2"
+      },
+      {
+       "label": "세 곳 중 두 곳을 고르고 남는 시간은 자유롭게 쓰고 싶어요.",
+       "option_id": "route_depth_3"
+      },
+      {
+       "label": "어떤 방식이든 괜찮아요.",
+       "option_id": "route_depth_any"
+      },
+      {
+       "label": "다른 의견이 있어요.",
+       "option_id": "route_depth_other"
+      },
+      {
+       "label": "정보가 더 필요해요.",
+       "option_id": "route_depth_info"
+      }
+     ],
+     "question": "오후 시간을 어떻게 쓰고 싶어요?",
+     "scenario_id": "route_depth",
+     "template_id": "route_depth",
+     "core_constraints": [
+      "사용 가능 시간 3시간",
+      "모든 방식이 이동 포함 3시간 이내",
+      "방문 수와 체류 시간의 선택",
+      "고정 예약 없음"
+     ]
+    },
+    {
+     "scene": "도톤보리에서 찍은 사진이 쌓인 날, 다섯이 저녁을 먹고 있어요.\n식사 중에 사진을 정리하거나 메시지를 확인할 수 있지만, 급한 연락이나 업무는 없어요.\n식사 뒤에는 각자 쉴 시간이 있어요.",
+     "options": [
+      {
+       "label": "꼭 필요한 것만 잠깐 확인하고 대화하고 싶어요.",
+       "option_id": "phone_during_meal_1"
+      },
+      {
+       "label": "각자 자유롭게 사용하면서 식사하고 싶어요.",
+       "option_id": "phone_during_meal_2"
+      },
+      {
+       "label": "식사 중에는 넣어두고 식사 뒤에 확인하고 싶어요.",
+       "option_id": "phone_during_meal_3"
+      },
+      {
+       "label": "어떤 방식이든 괜찮아요.",
+       "option_id": "phone_during_meal_any"
+      },
+      {
+       "label": "다른 의견이 있어요.",
+       "option_id": "phone_during_meal_other"
+      },
+      {
+       "label": "정보가 더 필요해요.",
+       "option_id": "phone_during_meal_info"
+      }
+     ],
+     "question": "식사 중 휴대전화를 어떻게 쓰고 싶어요?",
+     "scenario_id": "phone_during_meal",
+     "template_id": "phone_during_meal",
+     "core_constraints": [
+      "급한 연락·업무 없는 가상 상황",
+      "식사 뒤 개별 시간 존재",
+      "휴대전화 사용 정도에 관한 선호"
+     ]
+    },
+    {
+     "scene": "저녁에 숙소로 돌아온 친구 다섯이 욕실 하나를 차례로 써요.\n바닥 물기를 닦고 세면대 주변을 정리하는 데 약 3분이 걸려요.\n한 사람이 쓰고 다음 사람이 들어가기 전에 숙소 직원이 청소해 주지는 않아요.\n누가 언제 정리할지는 아직 정하지 않았어요.",
+     "options": [
+      {
+       "label": "사용한 사람이 나올 때마다 정리하면 좋겠어요.",
+       "option_id": "bathroom_tidy_1"
+      },
+      {
+       "label": "모두 쓴 뒤 한 사람이 정리하고, 나머지는 다른 공용 일을 맡으면 좋겠어요.",
+       "option_id": "bathroom_tidy_2"
+      },
+      {
+       "label": "모두 쓴 뒤 두 사람이 함께 정리하면 좋겠어요.",
+       "option_id": "bathroom_tidy_3"
+      },
+      {
+       "label": "어떤 방식이든 괜찮아요.",
+       "option_id": "bathroom_tidy_any"
+      },
+      {
+       "label": "다른 의견이 있어요.",
+       "option_id": "bathroom_tidy_other"
+      },
+      {
+       "label": "정보가 더 필요해요.",
+       "option_id": "bathroom_tidy_info"
+      }
+     ],
+     "question": "욕실을 어떻게 정리하고 싶어요?",
+     "scenario_id": "bathroom_tidy",
+     "template_id": "bathroom_tidy",
+     "core_constraints": [
+      "공용 욕실1개·순서대로 사용",
+      "정리 약3분",
+      "사용 사이 직원 청소 없음",
+      "역할 분담 아직 미정"
+     ]
+    },
+    {
+     "scene": "오사카에서 보내는 4일 동안 함께 탄 교통편과 같이 먹은 식사 비용을 여러 사람이 번갈아 결제해요.\n결제한 사람은 영수증을 단체 채팅방에 올릴 수 있어요.\n공동 교통비와 식비만 정산하고, 각자 산 기념품 같은 개인 쇼핑은 제외해요.\n정산 시점은 아직 정하지 않았어요.",
+     "options": [
+      {
+       "label": "결제할 때마다 바로 나누고 싶어요.",
+       "option_id": "settlement_timing_1"
+      },
+      {
+       "label": "하루가 끝날 때 그날 지출을 모아 정산하고 싶어요.",
+       "option_id": "settlement_timing_2"
+      },
+      {
+       "label": "여행이 끝난 뒤 한 번에 정산하고 싶어요.",
+       "option_id": "settlement_timing_3"
+      },
+      {
+       "label": "어떤 방식이든 괜찮아요.",
+       "option_id": "settlement_timing_any"
+      },
+      {
+       "label": "다른 의견이 있어요.",
+       "option_id": "settlement_timing_other"
+      },
+      {
+       "label": "정보가 더 필요해요.",
+       "option_id": "settlement_timing_info"
+      }
+     ],
+     "question": "공동 지출을 언제 정산하고 싶어요?",
+     "scenario_id": "settlement_timing",
+     "template_id": "settlement_timing",
+     "core_constraints": [
+      "여러 날 이어지는 여행",
+      "공동 교통·식비만 대상",
+      "개인 쇼핑 제외",
+      "영수증 공유 가능",
+      "정산 시점 미정"
+     ]
+    }
+   ],
+   "participant_ids": [
+    "1c9ba18e-ff82-4f58-9fe9-783b3cdcb6aa",
+    "d5a0e522-3b3c-4c20-8682-ab22fdb6f7da",
+    "68af1f8a-8fd1-460a-b78c-ea42d530db84",
+    "a4c34d8c-201c-4802-a8e5-23f00e706398",
+    "43b2ade0-8b8e-48b6-b5e6-09f007e8d617"
+   ],
+   "judgments": [
+    {
+     "scenario_id": "planning_roles",
+     "outcome": "showdown",
+     "how": "talk",
+     "result": "talk",
+     "sides": [
+      "나눠 맡기",
+      "한 사람이 취합",
+      "모여서 같이"
+     ]
+    },
+    {
+     "scenario_id": "luggage_drop",
+     "outcome": "middle",
+     "result": "rule",
+     "rule": "가까운 짐 보관소부터 찾아보기!"
+    },
+    {
+     "scenario_id": "route_depth",
+     "outcome": "middle",
+     "result": "rule",
+     "rule": "오후엔 두 곳만, 남는 시간은 자유!"
+    },
+    {
+     "scenario_id": "phone_during_meal",
+     "outcome": "middle",
+     "result": "rule",
+     "rule": "밥 먹을 땐 폰은 꼭 필요할 때만!"
+    },
+    {
+     "scenario_id": "bathroom_tidy",
+     "outcome": "fallback",
+     "result": "rule",
+     "rule": "욕실 마무리 정리는 하루씩 돌아가며!"
+    },
+    {
+     "scenario_id": "settlement_timing",
+     "outcome": "middle",
+     "result": "rule",
+     "rule": "정산은 매일 밤 한 번에!"
+    }
+   ],
+   "responses": [
+    {
+     "option_id": "planning_roles_2",
+     "response_id": "b78d04c7-a4f0-4bb2-bbe6-5bb923192847",
+     "scenario_id": "planning_roles",
+     "participant_id": "1c9ba18e-ff82-4f58-9fe9-783b3cdcb6aa"
+    },
+    {
+     "option_id": "luggage_drop_other",
+     "response_id": "fd5695ff-c7a4-4d2b-8799-35c3f2ce8daa",
+     "scenario_id": "luggage_drop",
+     "participant_id": "1c9ba18e-ff82-4f58-9fe9-783b3cdcb6aa"
+    },
+    {
+     "option_id": "route_depth_1",
+     "response_id": "177f7ac1-68f3-4298-9958-15fef1bd9144",
+     "scenario_id": "route_depth",
+     "participant_id": "1c9ba18e-ff82-4f58-9fe9-783b3cdcb6aa"
+    },
+    {
+     "option_id": "phone_during_meal_1",
+     "response_id": "18356f73-4b08-41a2-b2cd-9bc8e9cb6927",
+     "scenario_id": "phone_during_meal",
+     "participant_id": "1c9ba18e-ff82-4f58-9fe9-783b3cdcb6aa"
+    },
+    {
+     "option_id": "bathroom_tidy_2",
+     "response_id": "4bbaf073-4750-4b7e-b52a-503b1322ed25",
+     "scenario_id": "bathroom_tidy",
+     "participant_id": "1c9ba18e-ff82-4f58-9fe9-783b3cdcb6aa"
+    },
+    {
+     "option_id": "settlement_timing_2",
+     "response_id": "f96ba9e0-9413-4a2c-a1db-6f7e9b19c0f3",
+     "scenario_id": "settlement_timing",
+     "participant_id": "1c9ba18e-ff82-4f58-9fe9-783b3cdcb6aa"
+    },
+    {
+     "option_id": "planning_roles_3",
+     "response_id": "b8468323-30ef-47a9-a816-4f9aa6075a9f",
+     "scenario_id": "planning_roles",
+     "participant_id": "d5a0e522-3b3c-4c20-8682-ab22fdb6f7da"
+    },
+    {
+     "option_id": "luggage_drop_other",
+     "response_id": "b592b7c3-ef59-43ff-85cf-c8835ea59d52",
+     "scenario_id": "luggage_drop",
+     "participant_id": "d5a0e522-3b3c-4c20-8682-ab22fdb6f7da"
+    },
+    {
+     "option_id": "route_depth_1",
+     "response_id": "cddb1f17-3ec9-4cf6-809a-71e5f2a4e36b",
+     "scenario_id": "route_depth",
+     "participant_id": "d5a0e522-3b3c-4c20-8682-ab22fdb6f7da"
+    },
+    {
+     "option_id": "phone_during_meal_info",
+     "response_id": "ffe547f2-5ea8-4b65-a3cc-c94e7206c608",
+     "scenario_id": "phone_during_meal",
+     "participant_id": "d5a0e522-3b3c-4c20-8682-ab22fdb6f7da"
+    },
+    {
+     "option_id": "bathroom_tidy_any",
+     "response_id": "b2849b93-f850-4846-8982-d2cca237dae1",
+     "scenario_id": "bathroom_tidy",
+     "participant_id": "d5a0e522-3b3c-4c20-8682-ab22fdb6f7da"
+    },
+    {
+     "option_id": "settlement_timing_3",
+     "response_id": "c2f25a0d-54e2-4ea7-a119-2085a1026bd0",
+     "scenario_id": "settlement_timing",
+     "participant_id": "d5a0e522-3b3c-4c20-8682-ab22fdb6f7da"
+    },
+    {
+     "option_id": "planning_roles_1",
+     "response_id": "f835fe8d-15be-40ee-8383-2f31dfd348dd",
+     "scenario_id": "planning_roles",
+     "participant_id": "68af1f8a-8fd1-460a-b78c-ea42d530db84"
+    },
+    {
+     "option_id": "luggage_drop_other",
+     "response_id": "70f550a4-7e5e-417a-9eb6-45ed1ba9369f",
+     "scenario_id": "luggage_drop",
+     "participant_id": "68af1f8a-8fd1-460a-b78c-ea42d530db84"
+    },
+    {
+     "option_id": "route_depth_any",
+     "response_id": "7668547f-d063-41d8-af60-dd88ba31d436",
+     "scenario_id": "route_depth",
+     "participant_id": "68af1f8a-8fd1-460a-b78c-ea42d530db84"
+    },
+    {
+     "option_id": "phone_during_meal_3",
+     "response_id": "d6bff883-592e-4805-b6b8-91ec43260e4d",
+     "scenario_id": "phone_during_meal",
+     "participant_id": "68af1f8a-8fd1-460a-b78c-ea42d530db84"
+    },
+    {
+     "option_id": "bathroom_tidy_other",
+     "response_id": "76285240-56dd-495f-882e-a9adfb0e3f2d",
+     "scenario_id": "bathroom_tidy",
+     "participant_id": "68af1f8a-8fd1-460a-b78c-ea42d530db84"
+    },
+    {
+     "option_id": "settlement_timing_info",
+     "response_id": "7d104435-4056-41fc-8a30-f10118073364",
+     "scenario_id": "settlement_timing",
+     "participant_id": "68af1f8a-8fd1-460a-b78c-ea42d530db84"
+    },
+    {
+     "option_id": "planning_roles_other",
+     "response_id": "dcc8db1b-12d1-4325-9797-9e425741e9be",
+     "scenario_id": "planning_roles",
+     "participant_id": "a4c34d8c-201c-4802-a8e5-23f00e706398"
+    },
+    {
+     "option_id": "luggage_drop_2",
+     "response_id": "40a2fb5d-f933-47da-9254-17a45e09fff9",
+     "scenario_id": "luggage_drop",
+     "participant_id": "a4c34d8c-201c-4802-a8e5-23f00e706398"
+    },
+    {
+     "option_id": "route_depth_3",
+     "response_id": "bb867842-55c2-494b-a8bf-2f12897ab9f1",
+     "scenario_id": "route_depth",
+     "participant_id": "a4c34d8c-201c-4802-a8e5-23f00e706398"
+    },
+    {
+     "option_id": "phone_during_meal_any",
+     "response_id": "c15a9037-bfcf-4ca7-8557-47c4fcf2be86",
+     "scenario_id": "phone_during_meal",
+     "participant_id": "a4c34d8c-201c-4802-a8e5-23f00e706398"
+    },
+    {
+     "option_id": "bathroom_tidy_any",
+     "response_id": "51682491-f99d-4b43-8021-ec57b00ef72f",
+     "scenario_id": "bathroom_tidy",
+     "participant_id": "a4c34d8c-201c-4802-a8e5-23f00e706398"
+    },
+    {
+     "option_id": "settlement_timing_info",
+     "response_id": "39936d1b-3f57-40b8-b2bc-d580795b4a32",
+     "scenario_id": "settlement_timing",
+     "participant_id": "a4c34d8c-201c-4802-a8e5-23f00e706398"
+    },
+    {
+     "option_id": "planning_roles_other",
+     "response_id": "1eb566f9-5e7c-4a3d-8d2f-eb57f73905d7",
+     "scenario_id": "planning_roles",
+     "participant_id": "43b2ade0-8b8e-48b6-b5e6-09f007e8d617"
+    },
+    {
+     "option_id": "luggage_drop_3",
+     "response_id": "c66efdf7-dd71-4c4f-9599-38c291502feb",
+     "scenario_id": "luggage_drop",
+     "participant_id": "43b2ade0-8b8e-48b6-b5e6-09f007e8d617"
+    },
+    {
+     "option_id": "route_depth_other",
+     "response_id": "1e2142de-43f3-4f73-80b1-cedd1f9c6302",
+     "scenario_id": "route_depth",
+     "participant_id": "43b2ade0-8b8e-48b6-b5e6-09f007e8d617"
+    },
+    {
+     "option_id": "phone_during_meal_2",
+     "response_id": "c7641093-325f-459f-9b3c-456468a8fd23",
+     "scenario_id": "phone_during_meal",
+     "participant_id": "43b2ade0-8b8e-48b6-b5e6-09f007e8d617"
+    },
+    {
+     "option_id": "bathroom_tidy_1",
+     "response_id": "8ba0693a-33dc-4d29-96ea-44388a1b41a1",
+     "scenario_id": "bathroom_tidy",
+     "participant_id": "43b2ade0-8b8e-48b6-b5e6-09f007e8d617"
+    },
+    {
+     "option_id": "settlement_timing_3",
+     "response_id": "28753478-e251-4b74-91dc-5a715bc9b724",
+     "scenario_id": "settlement_timing",
+     "participant_id": "43b2ade0-8b8e-48b6-b5e6-09f007e8d617"
+    }
+   ]
+  }
+ },
+ "cases": {
+  "pb_T01": {
+   "base": "pb_T01"
+  }
+ }
+}

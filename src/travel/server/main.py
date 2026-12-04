@@ -4,7 +4,8 @@
 PUBLIC_BASE_URL, LLM_MODE(live | replay), AWS_REGION.
 선택: LLM_CONFIG(기본 config/llm.yaml), LLM_REPLAY_FILE(replay 모드의 문항 출력 JSON, 기본 config/replay/scenario_set_d01.json),
 POOL_PATH, WEB_DIST(SPA 정적 파일), TRUSTED_PROXY_HOPS(믿는 프록시 구간 수, 기본 0, 운영 이미지 2),
-DB_INIT_ON_START(1이면 시작 때 스키마를 만든다. 로컬 실행용).
+DB_INIT_ON_START(1이면 시작 때 스키마를 만든다. 로컬 실행용),
+TRACE_PATH(요청 추적 기록 파일, 기본 logs/trace.jsonl, off면 끈다), GIT_COMMIT(추적 기록의 커밋, 없으면 git에서 읽는다).
 
 replay 모드는 테스트·동료 로컬 실행·장애 대비용이며 실제 모델을 부르지 않는다(README에 밝힌다).
 """
@@ -18,6 +19,7 @@ from pathlib import Path
 from . import db
 from .app import Settings, create_app
 from .replay import ReplayClient
+from .trace import detect_commit
 from .logging import log
 
 ROOT = Path(__file__).resolve().parents[3]
@@ -88,7 +90,14 @@ def build_settings(env, llm_config):
         schema_versions={stage: spec["schema_version"] for stage, spec in llm_config.prompts.items()},
         maintenance_interval_seconds=float(job.get("maintenance_interval_seconds", 30)),
         room_cap_usd=float(cost["room_cap_usd"]) if (cost := (llm_config.cost or {})).get("room_cap_usd") is not None else None,
+        trace_path=trace_path_of(env),
+        commit=detect_commit(ROOT, env),
     )
+
+
+def trace_path_of(env):
+    value = env.get("TRACE_PATH", str(ROOT / "logs" / "trace.jsonl"))
+    return None if value.strip().lower() in ("", "off") else value
 
 
 def build_app(env=None):

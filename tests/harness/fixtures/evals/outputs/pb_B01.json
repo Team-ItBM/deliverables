@@ -1,0 +1,12 @@
+{
+ "source": "러너 기계 확인용 합성 응답. 판정 근거 아님",
+ "attempts": [
+  {
+   "raw_output": "{\"status\": \"ready\", \"clauses\": [{\"scenario_id\": \"separate_menu\", \"text\": \"식사는 일행이 함께 하며 메뉴는 끼니마다 번갈아 가며 정한다.\"}, {\"scenario_id\": \"private_room\", \"text\": \"객실은 각자 따로 쓰되 비용이 더 낮은 숙소를 우선한다.\"}, {\"scenario_id\": \"settlement_timing\", \"text\": \"공동 경비는 여행이 끝난 뒤 한 번에 정산한다.\"}, {\"scenario_id\": \"sunset_window\", \"text\": \"노을 감상과 주변 구경의 순서는 그때 상황에 맞춰 정한다.\"}], \"discussion_items\": [{\"scenario_id\": \"ride_participation\", \"text\": \"놀이기구를 다 함께 탈지, 잔잔한 기구만 탈지, 타지 않고 쉴지는 당사자 간 직접 논의하여 정한다.\"}]}",
+   "response_status": "completed",
+   "opened_template_ids": [],
+   "usage": null,
+   "latency_s": null
+  }
+ ]
+}

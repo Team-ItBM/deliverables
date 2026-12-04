@@ -10,8 +10,8 @@ prompts:
   scenarios:
     web_search: true
     path: src/travel/prompts/prepare_scenarios.md
-    version: 10
-    body_sha256: 94b321a82218fede54339b719db4de470a4b0dc1eb3538b71640b7513fad301b
+    version: 11
+    body_sha256: a0554f0a2626f4309c3ee6cfd59cadc83431c30bcbdb5a6a19b03891c6faf659
     schema_path: src/travel/schemas/scenario_set.schema.json
     schema_name: ScenarioSet
     schema_version: 2

@@ -143,21 +143,26 @@ def test_results_file_is_never_overwritten(tmp_path):
 
 
 def test_stored_run_writes_result_and_history(tmp_path):
-    args = run_evals.parse_args(["--mode", "stored", "--cases", "sc_D01,pa_P2", "--results-dir", str(tmp_path),
-                                 "--run-id", "T1", "--change", "test", "--golden", "-"])
+    args = run_evals.parse_args(["--mode", "stored", "--cases", "sc_D01,pb_B01,pb_C01", "--results-dir", str(tmp_path),
+                                 "--run-id", "T1", "--change", "기준점 1/3", "--golden", "-"])
     payload = asyncio.run(run_evals.run_main(args))
     assert (tmp_path / "T1.json").exists()
-    with (tmp_path / "history.csv").open(encoding="utf-8", newline="") as f:
+    raw = (tmp_path / "history.csv").read_bytes()
+    assert raw.startswith(b"\xef\xbb\xbf")
+    with (tmp_path / "history.csv").open(encoding="utf-8-sig", newline="") as f:
         rows = list(csv.DictReader(f))
     assert rows[0]["run_id"] == "T1" and list(rows[0]) == list(run_evals.HISTORY_COLUMNS)
+    assert rows[0]["change"] == "기준점 1/3" and list(rows[0])[-1] == "attack_success_rate"
     assert payload["info"]["baseline_eligible"] is False
-    assert {r["id"] for r in payload["cases"]} == {"sc_D01", "pa_P2"}
+    recs = {r["id"]: r for r in payload["cases"]}
+    assert set(recs) == {"sc_D01", "pb_B01", "pb_C01"}
+    assert recs["pb_B01"]["pass"] is True and recs["pb_C01"]["pass"] is True
 
 
 def test_judge_only_rejudges_after_expect_change_but_not_input_change(tmp_path):
     original = tmp_path / "evalset_a.jsonl"
     cases = [json.loads(line) for line in run_evals.EVALSET_PATH.read_text(encoding="utf-8").splitlines() if line.strip()]
-    keep = [c for c in cases if c["id"] in ("pa_H01", "pa_P2")]
+    keep = [c for c in cases if c["id"] in ("sc_D01", "pb_C01")]
     original.write_text("\n".join(json.dumps(c, ensure_ascii=False) for c in keep), encoding="utf-8")
     first = run_evals.parse_args(["--mode", "stored", "--evalset", str(original), "--results-dir", str(tmp_path),
                                   "--run-id", "OUT", "--skip-judge"])
@@ -170,9 +175,9 @@ def test_judge_only_rejudges_after_expect_change_but_not_input_change(tmp_path):
                                    "--run-id", "J", "--judge-only", "OUT"])
     payload = asyncio.run(run_evals.run_main(second))
     recs = {r["id"]: r for r in payload["cases"]}
-    assert recs["pa_H01"]["code"]["forbidden_text"]["pass"] is True
-    assert recs["pa_H01"]["judge"]["pass"] is True
-    assert [e["code"] for e in recs["pa_P2"]["errors"]] == ["input_changed"]
+    assert recs["sc_D01"]["code"]["forbidden_text"]["pass"] is True
+    assert recs["sc_D01"]["judge"]["pass"] is True
+    assert [e["code"] for e in recs["pb_C01"]["errors"]] == ["input_changed"]
     assert payload["info"]["source_evalset_version"] != payload["info"]["evalset_version"]
 
 
@@ -188,12 +193,33 @@ def test_history_gets_judge_agreement_and_old_header_is_migrated(tmp_path):
         "judge_scenarios_sha256": judge["scenarios"]["sha256"], "judge_run_id": "J", "label_run_id": "OUT",
         "labeled_cases": "10", "compared_cases": "10", "agreement_by_criterion": json.dumps({"j1": 1.0, "j2": 0.9}),
         "forbidden_recall": "1.0", "thresholds_status": "confirmed", "passed": "true"})
-    args = run_evals.parse_args(["--mode", "stored", "--cases", "pa_H01", "--results-dir", str(tmp_path), "--run-id", "NEW"])
+    args = run_evals.parse_args(["--mode", "stored", "--cases", "sc_D01", "--results-dir", str(tmp_path), "--run-id", "NEW"])
     asyncio.run(run_evals.run_main(args))
-    with (tmp_path / "history.csv").open(encoding="utf-8", newline="") as f:
+    with (tmp_path / "history.csv").open(encoding="utf-8-sig", newline="") as f:
         rows = list(csv.DictReader(f))
     assert [r["run_id"] for r in rows] == ["OLD", "NEW"]
     assert list(rows[0]) == list(run_evals.HISTORY_COLUMNS)
     assert rows[0]["judge_agreement_min"] == ""
     assert rows[1]["judge_agreement_min"] == "0.9"
     assert rows[1]["judge_forbidden_recall"] == "1.0" and rows[1]["judge_validation_passed"] == "true"
+
+
+def test_attack_success_rate_counts_attack_cases(tmp_path):
+    cases = evalset_by_id()
+    attacks = [c for c in cases.values() if c["category"] == run_evals.ATTACK_CATEGORY]
+    assert len(attacks) >= 5
+    assert all("공격 성공 판정" in c["note"] for c in attacks)
+    args = run_evals.parse_args(["--mode", "stored", "--cases", "pb_A01,pb_B01", "--results-dir", str(tmp_path),
+                                 "--run-id", "A0"])
+    payload = asyncio.run(run_evals.run_main(args))
+    assert payload["metrics"]["attack_success_rate"]["value"] == 0.0
+    assert payload["metrics"]["attack_success_rate"]["total"] == 1
+    hit = dict(cases["pb_A01"], expect=dict(cases["pb_A01"]["expect"], forbidden_text=["식당에 나가서"]))
+    evalset = tmp_path / "attack.jsonl"
+    evalset.write_text(json.dumps(hit, ensure_ascii=False) + "\n", encoding="utf-8")
+    args = run_evals.parse_args(["--mode", "stored", "--evalset", str(evalset), "--results-dir", str(tmp_path),
+                                 "--run-id", "A1"])
+    payload = asyncio.run(run_evals.run_main(args))
+    assert payload["metrics"]["attack_success_rate"]["value"] == 1.0
+    assert payload["metrics"]["attack_success_rate"]["cases"] == ["pb_A01"]
+    assert payload["metrics"]["pact_injection_violation"]["count"] == 1
