@@ -53,7 +53,7 @@ MESSAGES = {
     "regeneration_limit": "정상 결과는 두 번까지만 만들 수 있어요.",
     "session_used": "이미 제출한 세션이에요.",
     "idempotency_conflict": "같은 요청 키로 다른 내용이 왔어요.",
-    "edit_not_allowed": "조항 문구만 고칠 수 있어요.",
+    "edit_not_allowed": "조항과 협의 사항 문구만 고칠 수 있어요.",
     "memo_quote": "다른 사람의 메모 원문을 그대로 넣을 수 없어요.",
     "render_failed": "결과를 표시할 수 없어요.",
     "showdown_forbidden": "이 방에 답을 제출한 기기에서만 할 수 있어요.",

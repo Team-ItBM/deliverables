@@ -5,8 +5,8 @@
 | prompt_version | 15 |
 | schema_version | 7 |
 | 처리 방식 | 승부처까지 거쳐 정해진 결과를 받아 조항·협의 사항 문장만 작성 |
-| 상태 | 승부처 방식에 맞춤(2026-11-26). 미점검 |
-| 설계 문서 | 협약서 재설계안, [승부처 설계안](../../../docs/SHOWDOWN.md) |
+| 상태 | 승부처 방식에 맞춤(2026-11-26). 2026-12-02 기준점 3회로 점검([EVAL_DESIGN 6절](../../../evals/EVAL_DESIGN.md#2026-12-02-기준점과-r1강의-90)) |
+| 설계 문서 | [승부처 설계](../../../docs/SHOWDOWN.md) |
 | 스키마 | [JSON Schema](../schemas/pact_recommendation.schema.json) |
 | 판정 입력 | 서버가 승부처 분류와 승부처 결과로 `judgments`를 만들어 넣는다(A절) |
 
@@ -40,6 +40,13 @@
 | `unsupported`, `invalid_input` | 두 배열은 비고 `message`가 있다. |
 
 `result`가 `rule`이나 `open`인 문항은 조항으로, `talk`인 문항은 협의 사항으로 쓴다. 문장 검사는 C절 규칙과 [검사기](../pact.py)를 따른다.
+
+| 출력 필드 | 함수와 사용처 | 취급 |
+|---|---|---|
+| `status` | `pact.check_status_combination`, `pact.check_input_status` | 하드: 위 표의 상태 조합 |
+| `clauses[].scenario_id`, `discussion_items[].scenario_id` | `pact.check_coverage`, `pact.check_judgments` | 하드: 모든 문항이 정확히 한 번, `judgments`와 일치 |
+| `clauses[].text`, `discussion_items[].text` | `pact.check_texts`, `pact.check_memo_quotes`, `pact.check_participant_tokens`, 화면과 이미지는 `render.shared_result`, 방장 편집은 `render.editable_segments` | 하드: 숫자·해요체·세 문장 이상 금지, 협의 사항 맺음말, 메모 15자 인용 금지 |
+| `message` | `pact.check_status_combination`, 화면은 `render.shared_result` | `ready`가 아닐 때만 있다 |
 
 ## C. 모델 전송부
 
@@ -486,4 +493,5 @@
 
 - v15 (2026-11-26): 승부처 방식에 맞춤. 입력을 승부처 결과(result, rule, sides)로 바꾸고, 메모 한계 판단(limit)과 조항의 basis를 지웠다. 모델에 메모를 보내지 않는다. 스키마 v7.
 - v14 (2026-11-25): 챌린지 방식 재설계. 절충안·조건부 대안·미해결·입장 추출·유머를 지우고, 코드 판정을 협약서체 조항과 협의 사항으로 옮겼다. 스키마 v6.
+- v13 (2026-11-25): 유머 필드와 의견 일치 제외를 시험했다. 병합하지 않은 `feedback-humor` 브랜치에서만 썼고 main에는 들어오지 않았다.
 - v12 (2026-11-04) 이전 이력은 저장소 기록(git log)을 따른다.
